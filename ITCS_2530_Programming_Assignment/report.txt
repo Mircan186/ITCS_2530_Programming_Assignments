@@ -1,9 +1,13 @@
-...........Kat's fish and farm Report**
-Fish in system:....................................30
-Average weight of fish:............................3
-System's total biomass:............................90
-System is currently growing:.......................Vegetables
-Square feet used for growing:......................30
-Total gallons of water used:.......................30
-Recommended amount of plant feed for veggies:......3000
-Recommended amount of plant feed for greens:.......1500
+========================================================
+           Aquaman - System Report
+========================================================
+Fish in system.........................................7
+Average weight of fish (g)..........................5.00
+System's total biomass (g).........................35.00
+Current crop type.................................Greens
+Growing space (sq ft).................................15
+Water volume (gallons)................................20
+Veggie feed needed (g)...........................1500.00
+Greens feed needed (g)............................750.00
+Weekly fish feed logged (g)........................64.00
+========================================================
