@@ -2,12 +2,12 @@
            Aquaman - System Report
 ========================================================
 Fish in system.........................................7
-Average weight of fish (g)..........................5.00
-System's total biomass (g).........................35.00
-Current crop type.................................Greens
-Growing space (sq ft).................................15
-Water volume (gallons)................................20
-Veggie feed needed (g)...........................1500.00
-Greens feed needed (g)............................750.00
-Weekly fish feed logged (g)........................64.00
+Average weight of fish (g).........................20.00
+System's total biomass (g)........................140.00
+Current crop type.............................Vegetables
+Growing space (sq ft).................................20
+Water volume (gallons)................................50
+Veggie feed needed (g)...........................2000.00
+Greens feed needed (g)...........................1000.00
+Weekly fish feed logged (g).........................0.00
 ========================================================
