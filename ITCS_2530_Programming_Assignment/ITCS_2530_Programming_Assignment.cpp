@@ -1,5 +1,3 @@
-// MyAquaponicsHelperApp.cpp : This file contains the 'main' function. Program execution begins and ends there.
-
 #include <iostream>
 #include <string>
 #include <iomanip>
@@ -11,8 +9,16 @@ using namespace std;
 // Enum for fish water type
 enum FishWaterType { WARM_WATER = 1, COLD_WATER = 2 };
 
-// Struct to store aquaponics system data
-struct AquaponicsSystem {
+// Constants used in feed calculation
+const double JUVENILE_WARM_FISH_FEED = 0.05;
+const double ADULT_WARM_FISH_FEED = 0.025;
+const double JUVENILE_COLD_FISH_FEED = 0.06;
+const double ADULT_COLD_FISH_FEED = 0.015;
+const int DAYS = 7;
+
+// Class to store aquaponics system data
+class AquaponicsSystem {
+private:
     string systemName;
     FishWaterType waterType;
     int fishCount;
@@ -24,14 +30,58 @@ struct AquaponicsSystem {
     int gallonsUsed;
     double waterTemp;
     double waterPH;
-};
 
-// Constants used in feed calculation
-const double JUVENILE_WARM_FISH_FEED = 0.05;
-const double ADULT_WARM_FISH_FEED = 0.025;
-const double JUVENILE_COLD_FISH_FEED = 0.06;
-const double ADULT_COLD_FISH_FEED = 0.015;
-const int DAYS = 7;
+public:
+    // Default constructor
+    AquaponicsSystem() {
+        systemName = "";
+        waterType = WARM_WATER;
+        fishCount = 0;
+        fishAvgWeight = 0.0;
+        totalBiomass = 0.0;
+        userPlantType = 1;
+        cropType = "";
+        growingSpace = 0;
+        gallonsUsed = 0;
+        waterTemp = 70.0;
+        waterPH = 6.8;
+    }
+
+    // Mutators (Setters)
+    void setSystemName(string name) { systemName = name; }
+    void setWaterType(FishWaterType type) { waterType = type; }
+    void setFishCount(int count) { fishCount = count; }
+    void setFishAvgWeight(double weight) {
+        fishAvgWeight = weight;
+        totalBiomass = fishAvgWeight * fishCount;
+    }
+    void setUserPlantType(int plantType) {
+        userPlantType = plantType;
+        if (userPlantType == 1) {
+            cropType = "Vegetables";
+        }
+        else {
+            cropType = "Greens";
+        }
+    }
+    void setGrowingSpace(int space) { growingSpace = space; }
+    void setGallonsUsed(int gallons) { gallonsUsed = gallons; }
+    void setWaterTemp(double temp) { waterTemp = temp; }
+    void setWaterPH(double ph) { waterPH = ph; }
+
+    // Accessors (Getters)
+    string getSystemName() const { return systemName; }
+    FishWaterType getWaterType() const { return waterType; }
+    int getFishCount() const { return fishCount; }
+    double getFishAvgWeight() const { return fishAvgWeight; }
+    double getTotalBiomass() const { return totalBiomass; }
+    int getUserPlantType() const { return userPlantType; }
+    string getCropType() const { return cropType; }
+    int getGrowingSpace() const { return growingSpace; }
+    int getGallonsUsed() const { return gallonsUsed; }
+    double getWaterTemp() const { return waterTemp; }
+    double getWaterPH() const { return waterPH; }
+};
 
 // Function prototypes
 void setColor(int color);
@@ -51,7 +101,7 @@ int main()
     setColor(9); // Light blue text
     welcomeBanner();
 
-    // Local struct variable
+    // Local class object
     AquaponicsSystem mySystem;
 
     // Arrays for 7-day feeding tracker
@@ -59,7 +109,7 @@ int main()
     double dailyFeed[DAYS] = { 0, 0, 0, 0, 0, 0, 0 };
     double weeklyTotal = 0.0;
 
-    // Fill struct with user input
+    // Fill class object with user input
     setupSystem(mySystem);
 
     bool runMenu = true;
@@ -80,15 +130,15 @@ int main()
             double neededFeed = 0.0;
 
             // Use enum in switch to calculate feed
-            switch (mySystem.waterType) {
+            switch (mySystem.getWaterType()) {
             case WARM_WATER:
                 if (fishLifeStage == 1) {
-                    neededFeed = mySystem.totalBiomass * JUVENILE_WARM_FISH_FEED;
+                    neededFeed = mySystem.getTotalBiomass() * JUVENILE_WARM_FISH_FEED;
                     cout << fixed << setprecision(2);
                     cout << "Warm-water juvenile fish need " << neededFeed << " grams of feed per day.\n";
                 }
                 else {
-                    neededFeed = mySystem.totalBiomass * ADULT_WARM_FISH_FEED;
+                    neededFeed = mySystem.getTotalBiomass() * ADULT_WARM_FISH_FEED;
                     cout << fixed << setprecision(2);
                     cout << "Warm-water adult fish need " << neededFeed << " grams of feed per day.\n";
                 }
@@ -96,12 +146,12 @@ int main()
 
             case COLD_WATER:
                 if (fishLifeStage == 1) {
-                    neededFeed = mySystem.totalBiomass * JUVENILE_COLD_FISH_FEED;
+                    neededFeed = mySystem.getTotalBiomass() * JUVENILE_COLD_FISH_FEED;
                     cout << fixed << setprecision(2);
                     cout << "Cold-water juvenile fish need " << neededFeed << " grams of feed per day.\n";
                 }
                 else {
-                    neededFeed = mySystem.totalBiomass * ADULT_COLD_FISH_FEED;
+                    neededFeed = mySystem.getTotalBiomass() * ADULT_COLD_FISH_FEED;
                     cout << fixed << setprecision(2);
                     cout << "Cold-water adult fish need " << neededFeed << " grams of feed per day.\n";
                 }
@@ -112,45 +162,38 @@ int main()
 
         case 2:
             cout << fixed << setprecision(2);
-            if (mySystem.userPlantType == 1) {
-                cout << "You are growing vegetables and need " << plantFeed(mySystem.growingSpace, 1) << " grams of plant feed.\n";
+            if (mySystem.getUserPlantType() == 1) {
+                cout << "You are growing vegetables and need " << plantFeed(mySystem.getGrowingSpace(), 1) << " grams of plant feed.\n";
             }
             else {
-                cout << "You are growing greens and need " << plantFeed(mySystem.growingSpace, 2) << " grams of plant feed.\n";
+                cout << "You are growing greens and need " << plantFeed(mySystem.getGrowingSpace(), 2) << " grams of plant feed.\n";
             }
             break;
 
         case 3:
             setColor(14); // Yellow for warnings
-            // Check temp using enum
-            if (mySystem.waterType == WARM_WATER) {
-                if (mySystem.waterTemp < 70 || mySystem.waterTemp > 85) {
-                    cout << "Warning: Water temperature (" << mySystem.waterTemp << " F) is outside the optimal range (70-85 F) for warm-water fish.\n";
-                }
-                else {
-                    cout << "Water temperature is within the optimal range for warm-water fish.\n";
-                }
+            // Check temp using enum and compound Boolean conditions
+            if (mySystem.getWaterType() == WARM_WATER && (mySystem.getWaterTemp() < 70 || mySystem.getWaterTemp() > 85)) {
+                cout << "Warning: Water temperature (" << mySystem.getWaterTemp() << " F) is outside the optimal range (70-85 F) for warm-water fish.\n";
             }
-            else if (mySystem.waterType == COLD_WATER) {
-                if (mySystem.waterTemp < 55 || mySystem.waterTemp > 65) {
-                    cout << "Warning: Water temperature (" << mySystem.waterTemp << " F) is outside the optimal range (55-65 F) for cold-water fish.\n";
-                }
-                else {
-                    cout << "Water temperature is within the optimal range for cold-water fish.\n";
-                }
+            else if (mySystem.getWaterType() == COLD_WATER && (mySystem.getWaterTemp() < 55 || mySystem.getWaterTemp() > 65)) {
+                cout << "Warning: Water temperature (" << mySystem.getWaterTemp() << " F) is outside the optimal range (55-65 F) for cold-water fish.\n";
+            }
+            else {
+                cout << "Water temperature is within the optimal range for your fish.\n";
             }
 
             // Check pH
-            if (mySystem.waterPH < 6.4 || mySystem.waterPH > 6.9) {
-                cout << "Warning: Water pH (" << fixed << setprecision(1) << mySystem.waterPH << ") is outside the optimal range (6.4 - 6.9).\n";
-                while (mySystem.waterPH < 6.4 || mySystem.waterPH > 6.9) {
-                    if (mySystem.waterPH < 6.4) {
+            if (mySystem.getWaterPH() < 6.4 || mySystem.getWaterPH() > 6.9) {
+                cout << "Warning: Water pH (" << fixed << setprecision(1) << mySystem.getWaterPH() << ") is outside the optimal range (6.4 - 6.9).\n";
+                while (mySystem.getWaterPH() < 6.4 || mySystem.getWaterPH() > 6.9) {
+                    if (mySystem.getWaterPH() < 6.4) {
                         cout << "Add 1 ml of pH Up and remeasure.\n";
                     }
                     else {
                         cout << "Add 1 ml of pH Down and remeasure.\n";
                     }
-                    mySystem.waterPH = getValidDouble("Enter new pH reading: ", 0.0, 14.0);
+                    mySystem.setWaterPH(getValidDouble("Enter new pH reading: ", 0.0, 14.0));
                 }
                 cout << "Water pH is back within the optimal range!\n";
             }
@@ -202,6 +245,7 @@ void welcomeBanner()
     cout << "*                                                *\n";
     cout << "**************************************************\n\n";
 }
+
 // Get non-empty string input
 string getValidString(string prompt)
 {
@@ -214,6 +258,7 @@ string getValidString(string prompt)
     }
     return text;
 }
+
 // Get valid integer input
 int getValidInt(string prompt, int minVal, int maxVal)
 {
@@ -227,6 +272,7 @@ int getValidInt(string prompt, int minVal, int maxVal)
     cin.ignore(1000, '\n');
     return num;
 }
+
 // Get valid double input
 double getValidDouble(string prompt, double minVal, double maxVal)
 {
@@ -240,44 +286,31 @@ double getValidDouble(string prompt, double minVal, double maxVal)
     cin.ignore(1000, '\n');
     return num;
 }
-// Collect system info into struct
+// Collect system info into class object
 void setupSystem(AquaponicsSystem& sys)
 {
     int userFishType;
-
     // Get system name
-    sys.systemName = getValidString("What is the name of this aquaponic system?\n");
-    cout << "\n" << sys.systemName << "? Great name! Let's get some information about your system!\n\n";
-
+    sys.setSystemName(getValidString("What is the name of this aquaponic system?\n"));
+    cout << "\n" << sys.getSystemName() << "? Great name! Let's get some information about your system!\n\n";
     // Get fish info
     userFishType = getValidInt("What type of fish are you growing? (1 = Warm-water, 2 = Cold-water): ", 1, 2);
     if (userFishType == 1) {
-        sys.waterType = WARM_WATER;
+        sys.setWaterType(WARM_WATER);
     }
     else {
-        sys.waterType = COLD_WATER;
+        sys.setWaterType(COLD_WATER);
     }
-
-    sys.fishCount = getValidInt("About how many fish are in your system currently? ", 1, 100000);
-    sys.fishAvgWeight = getValidDouble("What is the average weight of the fish (in grams)? ", 0.1, 50000.0);
-    sys.totalBiomass = sys.fishAvgWeight * sys.fishCount;
-
+    sys.setFishCount(getValidInt("About how many fish are in your system currently? ", 1, 100000));
+    sys.setFishAvgWeight(getValidDouble("What is the average weight of the fish (in grams)? ", 0.1, 50000.0));
     // Get plant info
-    sys.userPlantType = getValidInt("\nWhat are we growing today? (1 = Vegetables, 2 = Greens): ", 1, 2);
-    if (sys.userPlantType == 1) {
-        sys.cropType = "Vegetables";
-    }
-    else {
-        sys.cropType = "Greens";
-    }
-
-    sys.growingSpace = getValidInt("How many square feet of growing space are we using? ", 1, 10000);
-    sys.gallonsUsed = getValidInt("How many gallons of water are we using for this system? ", 1, 100000);
-
+    sys.setUserPlantType(getValidInt("\nWhat are we growing today? (1 = Vegetables, 2 = Greens): ", 1, 2));
+    sys.setGrowingSpace(getValidInt("How many square feet of growing space are we using? ", 1, 10000));
+    sys.setGallonsUsed(getValidInt("How many gallons of water are we using for this system? ", 1, 100000));
     // Get water quality info
     cout << "\nGreat! Now let's get some information about your water quality.\n";
-    sys.waterTemp = getValidDouble("What is the current water temperature (F) in your system? ", 32.0, 120.0);
-    sys.waterPH = getValidDouble("What is the current water pH in your system? ", 0.0, 14.0);
+    sys.setWaterTemp(getValidDouble("What is the current water temperature (F) in your system? ", 32.0, 120.0));
+    sys.setWaterPH(getValidDouble("What is the current water pH in your system? ", 0.0, 14.0));
 }
 // Calculate plant feed
 double plantFeed(int growingSpace, int plantType)
@@ -325,16 +358,16 @@ void printReport(const AquaponicsSystem& sys, double weeklyTotal)
     cout << "Generating report...\n\n";
     cout << fixed << setprecision(2);
     cout << "========================================================\n";
-    cout << "           " << sys.systemName << " - System Report\n";
+    cout << "           " << sys.getSystemName() << " - System Report\n";
     cout << "========================================================\n";
-    cout << left << setw(40) << setfill('.') << "Fish in system" << right << setw(16) << sys.fishCount << endl;
-    cout << left << setw(40) << setfill('.') << "Average weight of fish (g)" << right << setw(16) << sys.fishAvgWeight << endl;
-    cout << left << setw(40) << setfill('.') << "System's total biomass (g)" << right << setw(16) << sys.totalBiomass << endl;
-    cout << left << setw(40) << setfill('.') << "Current crop type" << right << setw(16) << sys.cropType << endl;
-    cout << left << setw(40) << setfill('.') << "Growing space (sq ft)" << right << setw(16) << sys.growingSpace << endl;
-    cout << left << setw(40) << setfill('.') << "Water volume (gallons)" << right << setw(16) << sys.gallonsUsed << endl;
-    cout << left << setw(40) << setfill('.') << "Veggie feed needed (g)" << right << setw(16) << plantFeed(sys.growingSpace, 1) << endl;
-    cout << left << setw(40) << setfill('.') << "Greens feed needed (g)" << right << setw(16) << plantFeed(sys.growingSpace, 2) << endl;
+    cout << left << setw(40) << setfill('.') << "Fish in system" << right << setw(16) << sys.getFishCount() << endl;
+    cout << left << setw(40) << setfill('.') << "Average weight of fish (g)" << right << setw(16) << sys.getFishAvgWeight() << endl;
+    cout << left << setw(40) << setfill('.') << "System's total biomass (g)" << right << setw(16) << sys.getTotalBiomass() << endl;
+    cout << left << setw(40) << setfill('.') << "Current crop type" << right << setw(16) << sys.getCropType() << endl;
+    cout << left << setw(40) << setfill('.') << "Growing space (sq ft)" << right << setw(16) << sys.getGrowingSpace() << endl;
+    cout << left << setw(40) << setfill('.') << "Water volume (gallons)" << right << setw(16) << sys.getGallonsUsed() << endl;
+    cout << left << setw(40) << setfill('.') << "Veggie feed needed (g)" << right << setw(16) << plantFeed(sys.getGrowingSpace(), 1) << endl;
+    cout << left << setw(40) << setfill('.') << "Greens feed needed (g)" << right << setw(16) << plantFeed(sys.getGrowingSpace(), 2) << endl;
     cout << left << setw(40) << setfill('.') << "Weekly fish feed logged (g)" << right << setw(16) << weeklyTotal << endl;
     cout << setfill(' ') << "========================================================\n";
 }
@@ -349,16 +382,16 @@ void saveReport(const AquaponicsSystem& sys, double weeklyTotal)
     }
     outData << fixed << setprecision(2);
     outData << "========================================================\n";
-    outData << "           " << sys.systemName << " - System Report\n";
+    outData << "           " << sys.getSystemName() << " - System Report\n";
     outData << "========================================================\n";
-    outData << left << setw(40) << setfill('.') << "Fish in system" << right << setw(16) << sys.fishCount << endl;
-    outData << left << setw(40) << setfill('.') << "Average weight of fish (g)" << right << setw(16) << sys.fishAvgWeight << endl;
-    outData << left << setw(40) << setfill('.') << "System's total biomass (g)" << right << setw(16) << sys.totalBiomass << endl;
-    outData << left << setw(40) << setfill('.') << "Current crop type" << right << setw(16) << sys.cropType << endl;
-    outData << left << setw(40) << setfill('.') << "Growing space (sq ft)" << right << setw(16) << sys.growingSpace << endl;
-    outData << left << setw(40) << setfill('.') << "Water volume (gallons)" << right << setw(16) << sys.gallonsUsed << endl;
-    outData << left << setw(40) << setfill('.') << "Veggie feed needed (g)" << right << setw(16) << plantFeed(sys.growingSpace, 1) << endl;
-    outData << left << setw(40) << setfill('.') << "Greens feed needed (g)" << right << setw(16) << plantFeed(sys.growingSpace, 2) << endl;
+    outData << left << setw(40) << setfill('.') << "Fish in system" << right << setw(16) << sys.getFishCount() << endl;
+    outData << left << setw(40) << setfill('.') << "Average weight of fish (g)" << right << setw(16) << sys.getFishAvgWeight() << endl;
+    outData << left << setw(40) << setfill('.') << "System's total biomass (g)" << right << setw(16) << sys.getTotalBiomass() << endl;
+    outData << left << setw(40) << setfill('.') << "Current crop type" << right << setw(16) << sys.getCropType() << endl;
+    outData << left << setw(40) << setfill('.') << "Growing space (sq ft)" << right << setw(16) << sys.getGrowingSpace() << endl;
+    outData << left << setw(40) << setfill('.') << "Water volume (gallons)" << right << setw(16) << sys.getGallonsUsed() << endl;
+    outData << left << setw(40) << setfill('.') << "Veggie feed needed (g)" << right << setw(16) << plantFeed(sys.getGrowingSpace(), 1) << endl;
+    outData << left << setw(40) << setfill('.') << "Greens feed needed (g)" << right << setw(16) << plantFeed(sys.getGrowingSpace(), 2) << endl;
     outData << left << setw(40) << setfill('.') << "Weekly fish feed logged (g)" << right << setw(16) << weeklyTotal << endl;
     outData << setfill(' ') << "========================================================\n";
     outData.close();
